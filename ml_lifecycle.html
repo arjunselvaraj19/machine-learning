@@ -1,0 +1,256 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>ML Life Cycle Pipeline</title>
+<style>
+  @page { size: A4; margin: 12mm 14mm; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: "DejaVu Sans", Arial, sans-serif; color: #1f2933; font-size: 10pt; line-height: 1.33; background: #fff; }
+  :root {
+    --data: #2563eb; --data-bg: #eff5ff;
+    --model: #d97706; --model-bg: #fff7eb;
+    --prod: #059669; --prod-bg: #ecfdf5;
+    --biz: #6b21a8; --biz-bg: #f6effc;
+    --muted: #5b6672;
+  }
+  header { text-align: center; margin-bottom: 10px; }
+  h1 { font-size: 21pt; letter-spacing: .3px; }
+  .sub { color: var(--muted); font-size: 10pt; margin-top: 2px; }
+  .legend { display: flex; justify-content: center; gap: 16px; margin: 9px 0 12px; font-size: 9pt; flex-wrap: wrap; }
+  .legend span { display: inline-flex; align-items: center; gap: 5px; }
+  .dot { width: 11px; height: 11px; border-radius: 3px; display: inline-block; }
+  .tag { display: inline-block; font-size: 7.5pt; font-weight: 700; color: #b42318; background: #fde8e7; border: 1px solid #f5c2bf; border-radius: 10px; padding: 0 7px; margin-left: 6px; vertical-align: 2px; text-transform: uppercase; letter-spacing: .3px; }
+
+  .flow { width: 100%; max-width: 640px; margin: 0 auto; }
+  .card { position: relative; border-radius: 10px; border: 1.5px solid; padding: 7px 12px 7px 50px; break-inside: avoid; }
+  .num { position: absolute; left: 11px; top: 9px; width: 30px; height: 30px; border-radius: 50%; color: #fff; font-weight: 700; display: flex; align-items: center; justify-content: center; font-size: 12pt; }
+  .card h2 { font-size: 12pt; margin-bottom: 3px; }
+  .parent { font-size: 9pt; font-weight: 600; color: var(--muted); }
+  .card ul { list-style: none; }
+  .card li { padding-left: 13px; position: relative; margin: 1px 0; }
+  .card li::before { content: "•"; position: absolute; left: 2px; color: var(--muted); }
+  .note { font-size: 9pt; color: var(--muted); margin-top: 3px; font-style: italic; }
+  .biz   { border-color: var(--biz);   background: var(--biz-bg); }   .biz .num   { background: var(--biz); }
+  .data  { border-color: var(--data);  background: var(--data-bg); }  .data .num  { background: var(--data); }
+  .model { border-color: var(--model); background: var(--model-bg); } .model .num { background: var(--model); }
+  .prod  { border-color: var(--prod);  background: var(--prod-bg); }  .prod .num  { background: var(--prod); }
+
+  .arrow { height: 16px; display: flex; justify-content: center; }
+  .arrow svg { display: block; }
+
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 0 14px; }
+  .sub-h { font-weight: 700; font-size: 9.5pt; margin-top: 4px; }
+
+  .branch { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 6px; }
+  .pass, .fail { border-radius: 7px; padding: 5px 9px; font-size: 9.5pt; }
+  .pass { background: #dcfce7; border: 1px solid #86efac; }
+  .fail { background: #fee2e2; border: 1px solid #fca5a5; }
+  .pass b { color: #166534; } .fail b { color: #991b1b; }
+
+  .warn { margin-top: 6px; background: #fff; border: 1px dashed #b42318; border-radius: 7px; padding: 5px 9px; font-size: 9.5pt; color: #7a1d14; }
+
+  .loop { margin: 6px auto 0; max-width: 640px; text-align: center; font-weight: 700; color: var(--prod); font-size: 10.5pt; border: 1.5px dashed var(--prod); border-radius: 10px; padding: 7px; background: #fff; break-inside: avoid; }
+
+  .rules { margin: 16px auto 0; max-width: 640px; border: 2px solid #1f2933; border-radius: 10px; padding: 11px 15px; break-inside: avoid; }
+  .rules h3 { font-size: 12.5pt; margin-bottom: 6px; }
+  .rules ol { padding-left: 20px; }
+  .rules li { margin: 3px 0; }
+.pagebreak { break-before: page; height: 0; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Machine Learning Life Cycle</h1>
+  <div class="sub">From business problem to production, with the corrected order of steps</div>
+</header>
+
+<div class="legend">
+  <span><i class="dot" style="background:var(--biz)"></i>Business</span>
+  <span><i class="dot" style="background:var(--data)"></i>Data stage</span>
+  <span><i class="dot" style="background:var(--model)"></i>Model stage</span>
+  <span><i class="dot" style="background:var(--prod)"></i>Production stage</span>
+  <span><span class="tag" style="margin:0">Changed</span> corrected from notes</span>
+</div>
+
+<div class="flow">
+
+  <div class="card biz"><div class="num">0</div>
+    <h2>Business Understanding</h2>
+    <ul>
+      <li>What does the client want to predict, and why?</li>
+      <li>Target is a <b>label</b> (Yes/No, Low/Med/High) → <b>Classification</b></li>
+      <li>Target is a <b>quantity</b> (price, MPG, count) → <b>Regression</b></li>
+    </ul>
+  </div>
+  <div class="arrow"><svg width="16" height="16"><line x1="8" y1="0" x2="8" y2="10" stroke="#5b6672" stroke-width="2"/><polygon points="2,9 14,9 8,16" fill="#5b6672"/></svg></div>
+
+  <div class="card data"><div class="num">1</div>
+    <h2>Data Collection</h2>
+    <ul><li>Get the dataset from the client (CSV, database, API)</li></ul>
+  </div>
+  <div class="arrow"><svg width="16" height="16"><line x1="8" y1="0" x2="8" y2="10" stroke="#5b6672" stroke-width="2"/><polygon points="2,9 14,9 8,16" fill="#5b6672"/></svg></div>
+
+  <div class="card data"><div class="num">2</div>
+    <h2>Data Understanding (EDA)</h2>
+    <div class="two">
+      <ul>
+        <li><code>isna().sum()</code>, <code>dtypes</code>, <code>describe()</code></li>
+        <li>Histograms, boxplots, correlation heatmap</li>
+        <li>Spot outliers</li>
+      </ul>
+      <ul>
+        <li>VIF for multicollinearity <span class="tag">Changed</span></li>
+        <li>Scatter plots for a rough linearity check</li>
+      </ul>
+    </div>
+  </div>
+  <div class="arrow"><svg width="16" height="16"><line x1="8" y1="0" x2="8" y2="10" stroke="#5b6672" stroke-width="2"/><polygon points="2,9 14,9 8,16" fill="#5b6672"/></svg></div>
+
+  <div class="card data"><div class="num">3</div>
+    <h2>Data Cleaning <span class="parent">(Data Preparation)</span></h2>
+    <div class="two">
+      <ul>
+        <li>Missing values: drop / mean / median</li>
+        <li>Fix datatypes</li>
+      </ul>
+      <ul>
+        <li>Handle outliers</li>
+        <li>Feature engineering &amp; selection <span class="tag">New</span></li>
+      </ul>
+    </div>
+  </div>
+  <div class="arrow"><svg width="16" height="16"><line x1="8" y1="0" x2="8" y2="10" stroke="#5b6672" stroke-width="2"/><polygon points="2,9 14,9 8,16" fill="#5b6672"/></svg></div>
+
+  <div class="card data"><div class="num">4</div>
+    <h2>Train-Test Split <span class="parent">(Model Building)</span> <span class="tag">Moved before scaling</span></h2>
+    <ul>
+      <li><code>train_test_split(X, y, test_size=0.2)</code></li>
+      <li>From here on, the test set is locked away until evaluation</li>
+    </ul>
+  </div>
+  <div class="arrow"><svg width="16" height="16"><line x1="8" y1="0" x2="8" y2="10" stroke="#5b6672" stroke-width="2"/><polygon points="2,9 14,9 8,16" fill="#5b6672"/></svg></div>
+
+  <div class="card data"><div class="num">5</div>
+    <h2>Data Transformation <span class="parent">(Data Preparation)</span> <span class="tag">Fit on train only</span></h2>
+    <ul>
+      <li>Continuous columns → StandardScaler / MinMaxScaler / RobustScaler</li>
+      <li>Categorical columns → LabelEncoder / OneHotEncoder</li>
+      <li>Imbalanced classes → SMOTE, on training data only</li>
+    </ul>
+    <div class="warn">Fit on train, then only <code>transform()</code> the test set. Fitting on all data leaks test information into training.</div>
+  </div>
+  <div class="arrow"><svg width="16" height="16"><line x1="8" y1="0" x2="8" y2="10" stroke="#5b6672" stroke-width="2"/><polygon points="2,9 14,9 8,16" fill="#5b6672"/></svg></div>
+
+  <div class="pagebreak"></div>
+  <div class="card model"><div class="num">6</div>
+    <h2>Model Training</h2>
+    <div class="sub-h">Pick an algorithm and <code>fit()</code> it on the training data:</div>
+    <div class="two">
+      <ul>
+        <li>Linear / Logistic Regression</li>
+        <li>Decision Tree</li>
+        <li>KNN, SVM, Naive Bayes</li>
+      </ul>
+      <ul>
+        <li><b>Ensembles</b> (one option, not all) <span class="tag">Changed</span></li>
+        <li>Bagging: Random Forest</li>
+        <li>Boosting: XGBoost, AdaBoost</li>
+        <li>Stacking</li>
+      </ul>
+    </div>
+  </div>
+  <div class="arrow"><svg width="16" height="16"><line x1="8" y1="0" x2="8" y2="10" stroke="#5b6672" stroke-width="2"/><polygon points="2,9 14,9 8,16" fill="#5b6672"/></svg></div>
+
+  <div class="card model"><div class="num">7</div>
+    <h2>Assumption Tests <span class="parent">(Model Building)</span> <span class="tag">Moved from step 2</span></h2>
+    <div class="note" style="margin:0 0 3px">Only for linear models. Tree-based models skip this step.</div>
+    <div class="two">
+      <ul>
+        <li>Linearity</li>
+        <li>Normality of residuals</li>
+        <li>Homoscedasticity</li>
+      </ul>
+      <ul>
+        <li>No autocorrelation</li>
+        <li>Multicollinearity (recheck)</li>
+        <li>Zero residual mean (always passes)</li>
+      </ul>
+    </div>
+    <div class="branch">
+      <div class="pass"><b>Pass →</b> trust the model, continue</div>
+      <div class="fail"><b>Fail →</b> transform / drop a predictor / robust std errors.<br>Still failing → switch to a tree-based model</div>
+    </div>
+    <div class="note">These tests check whether the model you chose can be trusted. They don't pick the model for you.</div>
+  </div>
+  <div class="arrow"><svg width="16" height="16"><line x1="8" y1="0" x2="8" y2="10" stroke="#5b6672" stroke-width="2"/><polygon points="2,9 14,9 8,16" fill="#5b6672"/></svg></div>
+
+  <div class="card model"><div class="num">8</div>
+    <h2>Hyperparameter Tuning <span class="parent">(Model Building)</span> <span class="tag">Moved</span></h2>
+    <ul>
+      <li>GridSearchCV (tries every combination)</li>
+      <li>RandomizedSearchCV (tries a random sample, faster on big grids)</li>
+      <li>Uses cross-validation on the training data only</li>
+    </ul>
+  </div>
+  <div class="arrow"><svg width="16" height="16"><line x1="8" y1="0" x2="8" y2="10" stroke="#5b6672" stroke-width="2"/><polygon points="2,9 14,9 8,16" fill="#5b6672"/></svg></div>
+
+  <div class="card model"><div class="num">9</div>
+    <h2>Model Evaluation <span class="tag">Testing + Evaluation merged</span></h2>
+    <div class="sub-h">Predict on the test set, then measure:</div>
+    <div class="two">
+      <div>
+        <div class="sub-h">Classification</div>
+        <ul>
+          <li>Confusion matrix</li>
+          <li>Classification report</li>
+          <li>Accuracy, Precision, Recall, F1</li>
+          <li>ROC-AUC, threshold trade-off</li>
+        </ul>
+      </div>
+      <div>
+        <div class="sub-h">Regression <span class="tag">New</span></div>
+        <ul>
+          <li>R², Adjusted R²</li>
+          <li>RMSE, MAE</li>
+        </ul>
+      </div>
+    </div>
+    <div class="warn">Train score much higher than test score → <b>overfitting</b>. The goal is a generalized model.</div>
+  </div>
+  <div class="arrow"><svg width="16" height="16"><line x1="8" y1="0" x2="8" y2="10" stroke="#5b6672" stroke-width="2"/><polygon points="2,9 14,9 8,16" fill="#5b6672"/></svg></div>
+
+  <div class="card prod"><div class="num">10</div>
+    <h2>Deployment + CI/CD</h2>
+    <ul>
+      <li>Put the model into production (API, app, batch job)</li>
+      <li>CI/CD automates testing and releasing new versions</li>
+    </ul>
+  </div>
+  <div class="arrow"><svg width="16" height="16"><line x1="8" y1="0" x2="8" y2="10" stroke="#5b6672" stroke-width="2"/><polygon points="2,9 14,9 8,16" fill="#5b6672"/></svg></div>
+
+  <div class="card prod"><div class="num">11</div>
+    <h2>Monitoring <span class="tag">New</span></h2>
+    <ul>
+      <li>Track performance on real-world data</li>
+      <li>Real data drifts over time → performance drops → retrain</li>
+    </ul>
+  </div>
+
+  <div class="loop">↻ Performance drops → collect new data → back to Step 1</div>
+
+  <div class="rules">
+    <h3>5 rules to remember</h3>
+    <ol>
+      <li><b>Split before you scale.</b> Scalers, encoders and SMOTE are fitted on training data only.</li>
+      <li><b>Assumption tests come after fitting.</b> They check residuals, which need a fitted model.</li>
+      <li><b>Tests depend on the algorithm, not the task.</b> Linear and logistic models need them; tree models don't.</li>
+      <li><b>The test set is used once, at the end.</b> Tuning uses cross-validation on the training data.</li>
+      <li><b>It's a cycle, not a line.</b> Deployed models are monitored and retrained.</li>
+    </ol>
+  </div>
+
+</div>
+</body>
+</html>
